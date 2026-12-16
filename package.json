@@ -1,0 +1,44 @@
+{
+  "name": "@fi3ld-org/map",
+  "version": "0.1.0",
+  "description": "Lay out collapsible trees of variable-size nodes in TypeScript. Bring your own renderer.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fi3ld-org/map.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "docs/*.png",
+    "examples/*.mjs",
+    "examples/*.html"
+  ],
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:demo": "pnpm build && tsc -p tsconfig.demo.json",
+    "check": "pnpm build && tsc -p tsconfig.demo.json --noEmit",
+    "demo": "pnpm build:demo && node scripts/demo.mjs",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "test:browser": "pnpm build:demo && node scripts/browser.mjs",
+    "screenshot": "pnpm build:demo && node scripts/browser.mjs --screenshot",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3"
+  }
+}

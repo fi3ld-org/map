@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collapsible tree</title>
+<style>
+  body { margin: 24px; color: #17392c; font: 16px system-ui; }
+  #tree { position: relative; }
+  svg, button, span { position: absolute; }
+  button, span {
+    display: grid; place-items: center; border: 0; border-radius: 6px;
+    color: inherit; background: #ecf1e4; font: inherit;
+  }
+  button { background: #17392c; color: white; cursor: pointer; }
+</style>
+<main>
+<h1>Projects</h1>
+<p>Choose a dark node to toggle its children.</p>
+<div id="tree"></div>
+</main>
+<script type="module">
+  import { layoutTree } from '../dist/index.js';
+
+  const items = [
+    { id: 'Studio' },
+    { id: 'Design', parentId: 'Studio' },
+    { id: 'Colors', parentId: 'Design' },
+    { id: 'Typography', parentId: 'Design' },
+    { id: 'Writing', parentId: 'Studio' },
+  ];
+  const collapsed = new Set();
+  const tree = document.querySelector('#tree');
+
+  function render(focusId) {
+    const { nodes, edges, bounds } = layoutTree(items, {
+      collapsed, size: { width: 120, height: 44 }, rankGap: 40, siblingGap: 16,
+    });
+    tree.style.width = bounds.width + 'px';
+    tree.style.height = bounds.height + 'px';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', bounds.width);
+    svg.setAttribute('height', bounds.height);
+    svg.setAttribute('aria-hidden', 'true');
+    for (const edge of edges) {
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', edge.path);
+      path.setAttribute('stroke', '#517356');
+      path.setAttribute('fill', 'none');
+      svg.append(path);
+    }
+    tree.replaceChildren(svg);
+
+    for (const { id, childCount, x, y, width, height } of nodes) {
+      const el = document.createElement(childCount ? 'button' : 'span');
+      el.textContent = id;
+      Object.assign(el.style, {
+        left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px',
+      });
+      if (childCount) {
+        el.setAttribute('aria-expanded', String(!collapsed.has(id)));
+        el.onclick = () => {
+          if (collapsed.has(id)) collapsed.delete(id);
+          else collapsed.add(id);
+          render(id);
+        };
+      }
+      tree.append(el);
+      if (id === focusId) el.focus();
+    }
+  }
+
+  render();
+</script>
+</html>

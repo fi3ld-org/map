@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f2">
+  <title>Leaf Atlas · @fi3ld-org/map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="sprig" viewBox="0 0 42 46">
+      <path d="M7 43 Q22 28 31 8 M17 30 Q14 18 10 14 M23 23 Q32 20 38 18 M10 39 Q18 35 27 35"/>
+      <path d="M30 11 Q29 3 39 2 Q38 10 30 11 M25 19 Q17 17 20 4 Q26 9 25 19 M18 29 Q4 27 6 11 Q16 15 18 29 M21 26 Q26 15 41 18 Q32 29 21 26 M10 38 Q20 25 35 34 Q24 42 10 38" fill="currentColor"/>
+    </symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="lr" viewBox="0 0 24 24"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 12H12V6H16M12 12V18H16"/></symbol>
+    <symbol id="tb" viewBox="0 0 24 24"><use href="#lr" transform="rotate(90 12 12)"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12H19"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12H19 M12 5V19"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M3 12H20 M13 5L20 12L13 19"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><use href="#next" transform="rotate(180 12 12)"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9H5.1 M9.6 9H9.7 M14.4 9H14.5 M19 9H19.1 M5 12H5.1 M9.6 12H9.7 M14.4 12H14.5 M19 12H19.1 M8 15H16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19 M5 19L19 5"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <h1><svg class="icon" aria-hidden="true"><use href="#sprig"/></svg>Leaf Atlas</h1>
+    <div class="search">
+      <svg class="icon" aria-hidden="true"><use href="#find"/></svg>
+      <input id="query" type="search" role="combobox" placeholder="Find a tree" autocomplete="off"
+        aria-label="Find a tree" aria-controls="matches" aria-expanded="false" aria-autocomplete="list">
+      <kbd aria-hidden="true">/</kbd>
+      <ul id="matches" role="listbox" aria-label="Matching trees" hidden></ul>
+    </div>
+    <div class="orientation" role="group" aria-label="Map direction">
+      <button id="horizontal" aria-label="Horizontal" aria-pressed="true" title="Horizontal">
+        <svg class="icon" aria-hidden="true"><use href="#lr"/></svg><span>Horizontal</span>
+      </button>
+      <button id="vertical" aria-label="Vertical" aria-pressed="false" title="Vertical">
+        <svg class="icon" aria-hidden="true"><use href="#tb"/></svg><span>Vertical</span>
+      </button>
+    </div>
+    <button id="toggle-all">Collapse all</button>
+  </header>
+
+  <main>
+    <section class="atlas" aria-label="Interactive leaf map">
+      <div id="viewport" tabindex="0" role="region" aria-label="Tree diagram" aria-describedby="hint">
+        <span id="hint" class="sr-only">Use arrow keys on a node to explore its neighbors. Press Enter to open a branch or read about a species.</span>
+        <div id="canvas">
+          <div id="world">
+            <svg id="links" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="tools" role="group" aria-label="Zoom controls">
+        <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button>
+        <button id="zoom" aria-label="Actual size" title="Actual size">100%</button>
+        <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        <button id="fit-map" aria-label="Fit to view" title="Fit to view"><svg class="icon" aria-hidden="true"><use href="#fit"/></svg></button>
+      </div>
+      <button id="show-help" title="Keyboard shortcuts" aria-label="Keyboard shortcuts" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#keyboard"/></svg>
+      </button>
+    </section>
+
+    <aside aria-label="Selected specimen">
+      <div class="folio">
+        <span id="number"></span>
+        <button id="previous" aria-label="Previous specimen" title="Previous specimen"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
+        <button id="next-specimen" aria-label="Next specimen" title="Next specimen"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+      </div>
+      <div id="drawing" aria-hidden="true"></div>
+      <div class="description">
+        <div id="group"></div>
+        <h2 id="name"></h2>
+        <i id="latin" lang="la"></i>
+      </div>
+      <p id="note"></p>
+    </aside>
+    <div id="status" role="status" class="sr-only"></div>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div>
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <form method="dialog"><button aria-label="Close shortcuts" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></form>
+    </div>
+    <dl>
+      <dt>Move between nodes</dt><dd>Arrow keys</dd>
+      <dt>Toggle a branch or select a tree</dt><dd>Enter or Space</dd>
+      <dt>First or last visible node</dt><dd>Home or End</dd>
+      <dt>Search by common or Latin name</dt><dd>/</dd>
+      <dt>Zoom in or out</dt><dd>+ or −</dd>
+      <dt>Fit the tree to the view</dt><dd>0</dd>
+      <dt>Close search or shortcuts</dt><dd>Esc</dd>
+    </dl>
+    <label><input id="shortcuts" type="checkbox" checked> Enable single-key shortcuts</label>
+    <p>Drag the empty canvas to pan when the tree is larger than the view.</p>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "map-react-flow-example",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "demo": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "node browser.mjs"
+  },
+  "dependencies": {
+    "@fi3ld-org/map": "link:../..",
+    "@xyflow/react": "13.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "playwright": "1.58.2"
+  }
+}

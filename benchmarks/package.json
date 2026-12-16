@@ -1,0 +1,13 @@
+{
+  "name": "map-layout-comparison",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "compare": "node layout.mjs"
+  },
+  "devDependencies": {
+    "@dagrejs/dagre": "3.1.5",
+    "d3-flextree": "2.1.2"
+  }
+}
