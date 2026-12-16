@@ -4,36 +4,21 @@ Give Map a list of records with parent IDs. It returns **node rectangles, connec
 
 Map runs in a browser or on a server. It has no runtime dependencies. The layout and visibility algorithms come from FI3LD, with the rendering and application state left to you.
 
-![Leaf Atlas shows six illustrated trees grouped by leaf shape. The selected ginkgo has an enlarged illustration and a field note.](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/preview.png)
+[Explore Leaf Atlas in your browser](https://diciminuti.github.io/#map)
+
+[![Leaf Atlas shows six illustrated trees grouped by leaf shape. The selected ginkgo has an enlarged illustration and a field note.](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/preview.png)](https://diciminuti.github.io/#map)
 
 [Vertical layout](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/vertical.png) · [Phone layout](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/mobile.png) · [Minimal interactive example](https://github.com/fi3ld-org/map/blob/main/examples/collapsible.html)
 
-## Run Leaf Atlas
-
-Use Node.js 22.14 or newer and pnpm 10.24.0.
+## Install
 
 ```sh
-git clone https://github.com/fi3ld-org/map.git
-cd map
-pnpm install
-pnpm demo
+pnpm add @fi3ld-org/map
 ```
 
-Open [Leaf Atlas](http://127.0.0.1:4174/) at the address printed in the terminal. The demo serves its code and original SVG illustrations locally. Set `PORT` to choose another port.
-
-Try collapsing **Lobed**, then search for `oak`. The branch opens and the illustrated plate changes. Switch to **Vertical** to see how the same data fits a different set of node sizes.
-
-Use Tab to reach a node, the arrow keys to visit its neighbors, and Enter or Space to activate it. The keyboard button lists shortcuts and lets you turn off single-key commands. Drag the empty background with a mouse or a finger at any zoom level. Select **Fit to view** or press **0** to recenter.
+With npm, run `npm install @fi3ld-org/map`. Use Node.js 22.14 or newer.
 
 ## Use Map in another project
-
-After installing dependencies in the clone, run `pnpm pack`. In a project next to `map/`, install the archive with either package manager.
-
-```sh
-pnpm add ../map/fi3ld-org-map-0.1.0.tgz
-# or
-npm install ../map/fi3ld-org-map-0.1.0.tgz
-```
 
 The ES module includes TypeScript declarations.
 
@@ -143,6 +128,36 @@ The optional `anchor` is measured from the top in LR and from the left in TB. It
 Map measures each visible subtree from the leaves up, then places it from the roots down. It centers the parent’s connector between its first and last child connectors. A large neighboring branch can move the group while preserving the spacing inside it. Each row or column reserves space for its largest node. Individual nodes keep their requested dimensions.
 
 The algorithm uses iterative traversals and linear space. Indexing and visibility visit the input in linear time. Placement scales with the number of visible nodes, plus the cost of your size callback. Map reserves the entire span of each subtree. This keeps families visually separate and can leave extra space around sparse branches. If your priority is fitting a dense overview into a small area, compare the result with a compact [tidy-tree layout](https://d3js.org/d3-hierarchy/tree).
+
+## Run the demo locally
+
+Use Node.js 22.14 or newer and pnpm 10.24.0.
+
+```sh
+git clone https://github.com/fi3ld-org/map.git
+cd map
+pnpm install
+pnpm demo
+```
+
+Open [Leaf Atlas](http://127.0.0.1:4174/) at the address printed in the terminal. The demo serves its code and original SVG illustrations locally. Set `PORT` to choose another port.
+
+Try collapsing **Lobed**, then search for `oak`. The branch opens and the illustrated plate changes. Switch to **Vertical** to see how the same data fits a different set of node sizes.
+
+Use Tab to reach a node, the arrow keys to visit its neighbors, and Enter or Space to activate it. The keyboard button lists shortcuts and lets you turn off single-key commands. Drag the empty background with a mouse or a finger at any zoom level. Select **Fit to view** or press **0** to recenter.
+
+<details>
+<summary>Install a local build in another project</summary>
+
+After installing dependencies in the clone, run `pnpm pack`. In a project next to `map/`, install the archive with either package manager.
+
+```sh
+pnpm add ../map/fi3ld-org-map-0.1.0.tgz
+# or
+npm install ../map/fi3ld-org-map-0.1.0.tgz
+```
+
+</details>
 
 ## Boundaries and checks
 
