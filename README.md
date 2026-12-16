@@ -1,5 +1,7 @@
 # Map
 
+[![@fi3ld-org/map on npm](https://img.shields.io/npm/v/@fi3ld-org/map)](https://www.npmjs.com/package/@fi3ld-org/map)
+
 Give Map a list of records with parent IDs. It returns **node rectangles, connector paths and the size of the diagram**. Use those coordinates to draw a file explorer, organization chart or interactive tree in HTML, SVG or Canvas.
 
 Map runs in a browser or on a server. It has no runtime dependencies. The layout and visibility algorithms come from FI3LD, with the rendering and application state left to you.
