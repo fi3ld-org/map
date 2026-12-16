@@ -57,11 +57,77 @@ const button = (page, name) => page.getByRole('button', { name, exact: true });
 const count = page => page.locator('.node').count();
 const focused = page => page.evaluate(() => document.activeElement.dataset.id);
 
+async function panAtInitialZoom(page, touch = false) {
+  const view = page.locator('#viewport');
+  const area = await view.boundingBox();
+  const world = page.locator('#world');
+  const start = await world.boundingBox();
+  const zoom = await page.locator('#zoom').innerText();
+  const x = Math.round(area.x + 40);
+  const y = Math.round(area.y + 32);
+  const dx = 95;
+  const dy = 72;
+
+  if (touch) {
+    // A real Chromium touch sequence exercises hit testing, capture and browser scrolling.
+    const session = await page.context().newCDPSession(page);
+    const send = (type, offset = 0) => session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' || type === 'touchCancel' ? []
+        : [{ x: x + dx * offset, y: y + dy * offset, id: 1 }],
+    });
+    await send('touchStart');
+    await send('touchCancel');
+    assert.equal(await view.evaluate(el => el.classList.contains('dragging')), false);
+    await send('touchStart');
+    await send('touchMove', .5);
+    await send('touchMove', 1);
+    await send('touchEnd');
+    await session.detach();
+    assert.equal(await page.evaluate(() => scrollY), 0);
+  } else {
+    await button(page, 'Leaves').focus();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
+    await page.mouse.up();
+    await page.mouse.move(x, y);
+    assert.equal(await focused(page), 'root', 'dragging keeps node focus');
+  }
+
+  const moved = await world.boundingBox();
+  assert.ok(Math.abs(moved.x - start.x - dx) < 1 && Math.abs(moved.y - start.y - dy) < 1,
+    'empty background pans both axes at the initial scale');
+  assert.equal(await view.evaluate(el => el.classList.contains('dragging')), false);
+  assert.equal(await page.locator('#zoom').innerText(), zoom);
+  assert.equal(await page.locator('#name').textContent(), 'Ginkgo');
+
+  if (touch) {
+    await button(page, 'Fit to view').tap();
+  } else {
+    await page.keyboard.press('End');
+    assert.equal(await focused(page), 'yew');
+    const target = await button(page, 'English yew').boundingBox();
+    assert.ok(target.x + target.width <= area.x + area.width &&
+      target.y + target.height < area.y + area.height - 60, 'focus reveals nodes after panning');
+    await view.focus();
+    const before = await world.boundingBox();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(Math.round((await world.boundingBox()).y - before.y), -40);
+    await page.keyboard.press('0');
+  }
+  const fitted = await world.boundingBox();
+  assert.ok(Math.abs(fitted.x - start.x) < 1 && Math.abs(fitted.y - start.y) < 1,
+    'Fit to view recenters both axes');
+  await checkDiagram(page);
+}
+
 async function desktop(page) {
   assert.equal(await count(page), 10);
   await checkDiagram(page);
   await checkAccessibility(page);
   if (capture) await page.screenshot({ path: 'docs/preview.png' });
+  await panAtInitialZoom(page);
 
   const root = button(page, 'Leaves');
   const fans = button(page, 'Fan-shaped');
@@ -169,6 +235,7 @@ async function mobile(page) {
   await checkDiagram(page);
   await checkAccessibility(page);
   if (capture) await page.screenshot({ path: 'docs/mobile.png', fullPage: true });
+  await panAtInitialZoom(page, true);
   await button(page, 'English yew').tap();
   assert.equal(await page.locator('#name').textContent(), 'English yew');
   await button(page, 'Next specimen').tap();
@@ -184,7 +251,7 @@ async function mobile(page) {
   await checkDiagram(page, false);
   await button(page, 'Horizontal').tap();
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.waitForFunction(() => document.getElementById('canvas').offsetWidth <= 320);
+  await page.waitForFunction(() => document.getElementById('world').getBoundingClientRect().width <= 320);
   await checkDiagram(page);
 }
 

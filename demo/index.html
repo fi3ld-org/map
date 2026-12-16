@@ -50,8 +50,9 @@
   <main>
     <section class="atlas" aria-label="Interactive leaf map">
       <div id="viewport" tabindex="0" role="region" aria-label="Tree diagram" aria-describedby="hint">
-        <span id="hint" class="sr-only">Use arrow keys on a node to explore its neighbors. Press Enter to open a branch or read about a species.</span>
+        <span id="hint" class="sr-only">Use arrow keys here to pan, or on a node to explore its neighbors. Press Enter to open a branch or read about a species.</span>
         <div id="canvas">
+          <div id="pan-area" aria-hidden="true"></div>
           <div id="world">
             <svg id="links" aria-hidden="true"></svg>
           </div>
@@ -100,7 +101,7 @@
       <dt>Close search or shortcuts</dt><dd>Esc</dd>
     </dl>
     <label><input id="shortcuts" type="checkbox" checked> Enable single-key shortcuts</label>
-    <p>Drag the empty canvas to pan when the tree is larger than the view.</p>
+    <p>Drag the empty background at any zoom level, or focus the diagram and use the arrow keys to pan. Choose Fit to view to recenter.</p>
   </dialog>
 </body>
 </html>

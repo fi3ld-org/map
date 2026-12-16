@@ -2,6 +2,7 @@ import type { TreeLayout } from '../dist/index.js';
 
 const viewport = document.getElementById('viewport')!;
 const canvas = document.getElementById('canvas')!;
+const background = document.getElementById('pan-area')!;
 const world = document.getElementById('world')!;
 const zoom = document.getElementById('zoom')!;
 const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in')!;
@@ -28,14 +29,19 @@ function fitScale() {
 }
 
 function setScale(value: number, center: boolean) {
+  endPan();
   const { clientWidth: width, clientHeight: height } = viewport;
   const previousX = (viewport.scrollLeft + width / 2 - left) / scale;
   const previousY = (viewport.scrollTop + height / 2 - top) / scale;
   scale = Math.min(2, Math.max(.25, value));
   const padX = compact() ? 12 : 40;
   const padBottom = compact() ? 68 : 92;
-  const w = Math.max(width, bounds.width * scale + 2 * padX);
-  const h = Math.max(height, bounds.height * scale + 20 + padBottom);
+  const contentWidth = bounds.width * scale + 2 * padX;
+  const contentHeight = bounds.height * scale + 20 + padBottom;
+  // Reserve room on both sides even at fit. The extra space is available to drag
+  // and focus, but wheel scrolling stays with the page until the tree overflows.
+  const w = Math.max(width, contentWidth) + 2 * Math.floor(width / 3);
+  const h = Math.max(height, contentHeight) + 2 * Math.floor(height / 3);
   left = (w - bounds.width * scale) / 2;
   top = (h - bounds.height * scale - padBottom + 20) / 2;
 
@@ -44,7 +50,7 @@ function setScale(value: number, center: boolean) {
   world.style.width = bounds.width + 'px';
   world.style.height = bounds.height + 'px';
   world.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
-  viewport.classList.toggle('can-pan', w > width || h > height);
+  viewport.classList.toggle('scrollable', contentWidth > width || contentHeight > height);
   viewport.scrollLeft = center ? (w - width) / 2 : left + previousX * scale - width / 2;
   viewport.scrollTop = center ? (h - height) / 2 : top + previousY * scale - height / 2;
   zoom.textContent = Math.round(scale * 100) + '%';
@@ -89,9 +95,19 @@ zoom.addEventListener('click', () => adjustZoom(0));
 document.getElementById('fit-map')!.addEventListener('click', fit);
 
 let pan: { x: number; y: number; id: number } | undefined;
-viewport.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary ||
-    (event.target as Element).closest('button') || !viewport.classList.contains('can-pan')) return;
+
+function endPan(event?: PointerEvent) {
+  if (!pan || (event && event.pointerId !== pan.id)) return;
+  const { id } = pan;
+  pan = undefined;
+  viewport.classList.remove('dragging');
+  if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
+}
+
+// Only the empty background owns a drag. A touch on a button can still scroll
+// the page, and the browser remains in charge of pinch zoom.
+background.addEventListener('pointerdown', event => {
+  if (pan || event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
   viewport.setPointerCapture(event.pointerId);
   pan = { x: event.clientX + viewport.scrollLeft, y: event.clientY + viewport.scrollTop, id: event.pointerId };
@@ -99,11 +115,19 @@ viewport.addEventListener('pointerdown', event => {
 });
 viewport.addEventListener('pointermove', event => {
   if (!pan || event.pointerId !== pan.id) return;
+  if (!(event.buttons & 1)) return endPan(event);
   viewport.scrollTo(pan.x - event.clientX, pan.y - event.clientY);
 });
-viewport.addEventListener('lostpointercapture', event => {
-  if (event.pointerId === pan?.id) {
-    pan = undefined;
-    viewport.classList.remove('dragging');
-  }
+viewport.addEventListener('pointerup', endPan);
+viewport.addEventListener('pointercancel', endPan);
+viewport.addEventListener('lostpointercapture', endPan);
+window.addEventListener('blur', () => endPan());
+
+viewport.addEventListener('keydown', event => {
+  if (event.target !== viewport || event.altKey || event.metaKey || event.ctrlKey) return;
+  const dx = event.key === 'ArrowLeft' ? -40 : event.key === 'ArrowRight' ? 40 : 0;
+  const dy = event.key === 'ArrowUp' ? -40 : event.key === 'ArrowDown' ? 40 : 0;
+  if (!dx && !dy) return;
+  event.preventDefault();
+  viewport.scrollBy(dx, dy);
 });

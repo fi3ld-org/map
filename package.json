@@ -16,11 +16,13 @@
     }
   },
   "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "files": [
-    "dist",
-    "docs/*.png",
-    "examples/*.mjs",
-    "examples/*.html"
+    "dist/*.js",
+    "dist/*.d.ts"
   ],
   "engines": {
     "node": ">=22.14.0"

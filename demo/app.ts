@@ -45,7 +45,11 @@ function makeButton(item: Item) {
       show(button);
     });
   }
-  button.addEventListener('focus', () => show(button));
+  // A tap focuses before it clicks. Scrolling here would move the button out
+  // from under the pointer. Pointer activation reveals it after the click.
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) show(button);
+  });
   button.addEventListener('keydown', event => navigate(event, item.id));
   buttons.set(item.id, button);
   return button;

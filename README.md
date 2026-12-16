@@ -4,9 +4,9 @@ Give Map a list of records with parent IDs. It returns **node rectangles, connec
 
 Map runs in a browser or on a server. It has no runtime dependencies. The layout and visibility algorithms come from FI3LD, with the rendering and application state left to you.
 
-![Leaf Atlas shows six illustrated trees grouped by leaf shape. The selected ginkgo has an enlarged illustration and a field note.](docs/preview.png)
+![Leaf Atlas shows six illustrated trees grouped by leaf shape. The selected ginkgo has an enlarged illustration and a field note.](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/preview.png)
 
-[Vertical layout](docs/vertical.png) · [Phone layout](docs/mobile.png) · [Minimal interactive example](examples/collapsible.html)
+[Vertical layout](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/vertical.png) · [Phone layout](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/mobile.png) · [Minimal interactive example](https://github.com/fi3ld-org/map/blob/main/examples/collapsible.html)
 
 ## Run Leaf Atlas
 
@@ -23,23 +23,19 @@ Open [Leaf Atlas](http://127.0.0.1:4174/) at the address printed in the terminal
 
 Try collapsing **Lobed**, then search for `oak`. The branch opens and the illustrated plate changes. Switch to **Vertical** to see how the same data fits a different set of node sizes.
 
-Use Tab to reach a node, the arrow keys to visit its neighbors, and Enter or Space to activate it. The keyboard button lists shortcuts and lets you turn off single-key commands. On a touch screen, tap nodes and swipe to pan a zoomed diagram.
+Use Tab to reach a node, the arrow keys to visit its neighbors, and Enter or Space to activate it. The keyboard button lists shortcuts and lets you turn off single-key commands. Drag the empty background with a mouse or a finger at any zoom level. Select **Fit to view** or press **0** to recenter.
 
 ## Use Map in another project
 
-You can install the package directly from this checkout. Run this in the cloned `map` directory after installing dependencies.
-
-```sh
-pnpm pack
-```
-
-This builds the ESM package and its TypeScript declarations. In your own project, pass the resulting archive to pnpm. Adjust the relative path if the repositories are in different folders.
+After installing dependencies in the clone, run `pnpm pack`. In a project next to `map/`, install the archive with either package manager.
 
 ```sh
 pnpm add ../map/fi3ld-org-map-0.1.0.tgz
+# or
+npm install ../map/fi3ld-org-map-0.1.0.tgz
 ```
 
-The import name is `@fi3ld-org/map`. These instructions work without a registry release.
+The ES module includes TypeScript declarations.
 
 ### Your first layout
 
@@ -71,7 +67,7 @@ Place **Garden** at the origin and **Trees** 244 units to its right. The hidden 
 - Draw each connector behind the nodes. In SVG, assign `edge.path` to a path element’s `d` attribute. For custom routing, use `edge.start` and `edge.end`.
 - Position each node by its top-left corner `x, y` and use the returned `width` and `height`. In HTML, set `box-sizing: border-box` so borders and padding stay inside the measured rectangle.
 
-The [small browser example](examples/collapsible.html) uses native buttons and SVG. Open [the running example](http://127.0.0.1:4174/simple) while `pnpm demo` is active. The [full demo](demo/app.ts) adds keyboard navigation, search, responsive sizing and zoom.
+The [small browser example](https://github.com/fi3ld-org/map/blob/main/examples/collapsible.html) uses native buttons and SVG. Open [the running example](http://127.0.0.1:4174/simple) while `pnpm demo` is active. The [full demo](https://github.com/fi3ld-org/map/blob/main/demo/app.ts) adds keyboard navigation, search, responsive sizing and zoom.
 
 For a server-side example, run these commands from the cloned repository.
 
@@ -82,17 +78,17 @@ node examples/outline.mjs
 node examples/outline.mjs paris
 ```
 
-[chart.mjs](examples/chart.mjs) generates a standalone diagram. [outline.mjs](examples/outline.mjs) uses the visibility algorithm alone to reveal a search match while keeping its siblings hidden.
+[chart.mjs](https://github.com/fi3ld-org/map/blob/main/examples/chart.mjs) generates a standalone diagram. [outline.mjs](https://github.com/fi3ld-org/map/blob/main/examples/outline.mjs) uses the visibility algorithm alone to reveal a search match while keeping its siblings hidden.
 
 ### Using React Flow
 
-[Run the React Flow example](examples/react-flow/README.md) to search inside two collapsed branches without permanently opening either of them. The [adapter](examples/react-flow/to-flow.ts) converts each visible item to a canvas node. [See the result](docs/react-flow.png).
+[Run the React Flow example](https://github.com/fi3ld-org/map/blob/main/examples/react-flow/README.md) to search inside two collapsed branches without permanently opening either of them. The [adapter](https://github.com/fi3ld-org/map/blob/main/examples/react-flow/to-flow.ts) converts each visible item to a canvas node. [See the result](https://raw.githubusercontent.com/fi3ld-org/map/main/docs/react-flow.png).
 
 Use Map for placement and React Flow for the interactive canvas. Create a [React Flow node](https://reactflow.dev/api-reference/types/node) for each rectangle with `position: { x, y }`, `style: { width, height }` and a [top-left origin](https://reactflow.dev/api-reference/types/node-origin). Leave `parentId` off the React Flow node because [subflows](https://reactflow.dev/learn/layouting/sub-flows) use parent-relative coordinates. Give each edge a stable ID, copy its `source` and `target`, and align the [handles](https://reactflow.dev/learn/customization/handles) with Map’s anchors.
 
 ### When to use another layout
 
-Map works well when sibling order matters, a record has at most one parent and search needs to reveal an item in a collapsed tree. [D3 Flextree](https://github.com/Klortho/d3-flextree) can fit irregular subtrees closer together. [Dagre](https://github.com/dagrejs/dagre) handles directed graphs with multiple parents. [Run the comparison](benchmarks/README.md) to check dimensions, ordering and computation time on four inputs.
+Map works well when sibling order matters, a record has at most one parent and search needs to reveal an item in a collapsed tree. [D3 Flextree](https://github.com/Klortho/d3-flextree) can fit irregular subtrees closer together. [Dagre](https://github.com/dagrejs/dagre) handles directed graphs with multiple parents. [Run the comparison](https://github.com/fi3ld-org/map/blob/main/benchmarks/README.md) to check dimensions, ordering and computation time on four inputs.
 
 ## API
 
@@ -162,8 +158,8 @@ pnpm test:browser
 pnpm screenshot
 ```
 
-The [unit tests](test) check malformed input, temporary reveals, forest ordering, variable sizes, non-overlap, 25,000-deep chains and 10,000 siblings. The [browser checks](scripts/browser.mjs) exercise real keyboard, mouse and emulated touch input, compare SVG endpoints with displayed node bounds and run axe-core on several UI states. Automated scans cover only part of accessibility testing. The screenshot command repeats those checks and refreshes the images in `docs/`.
+The [unit tests](https://github.com/fi3ld-org/map/tree/main/test) check malformed input, temporary reveals, forest ordering, variable sizes, non-overlap, 25,000-deep chains and 10,000 siblings. The [browser checks](https://github.com/fi3ld-org/map/blob/main/scripts/browser.mjs) exercise real keyboard, mouse and emulated touch input, compare SVG endpoints with displayed node bounds and run axe-core on several UI states. Automated scans cover only part of accessibility testing. The screenshot command repeats those checks and refreshes the images in `docs/`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/fi3ld-org/map/blob/main/LICENSE)
